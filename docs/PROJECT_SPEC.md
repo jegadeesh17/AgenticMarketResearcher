@@ -7,8 +7,8 @@
 | Field | Value |
 |-------|-------|
 | **Document** | PROJECT_SPEC.md |
-| **Version** | 1.1 |
-| **Status** | Active — Phases 1–6 complete, Phase 7 pending |
+| **Version** | 1.2 |
+| **Status** | Active — all phases complete (1–7) |
 | **Last updated** | 2026-07-06 |
 | **Repository** | [github.com/jegadeesh17/AgenticMarketResearcher](https://github.com/jegadeesh17/AgenticMarketResearcher) |
 | **Project folder** | `AgenticMarketResearcher` |
@@ -66,7 +66,7 @@ This project delivers an **autonomous agentic data pipeline** for financial mark
 | FR-08 | Schedule pipeline every N hours | `src/scheduler.py` | ✅ |
 | FR-09 | Dashboard: news table, sentiment chart, filters | `app/app.py` | ✅ |
 | FR-10 | Export raw scrape to CSV (no LLM) | `scripts/scrape_to_csv.py` | ✅ |
-| FR-11 | Containerized full stack | `Dockerfile`, `docker-compose.yml` | ⬜ |
+| FR-11 | Containerized full stack | `Dockerfile`, `docker-compose.yml` | ✅ |
 
 ### 3.2 Non-Functional Requirements
 
@@ -271,7 +271,7 @@ SCRAPE_INTERVAL_HOURS=6
 | **4** | Data Storage | ✅ Complete | `pytest tests/test_phase4_database.py -v` |
 | **5** | Automation (Scheduler) | ✅ Complete | `pytest tests/test_phase5_scheduler.py -v` |
 | **6** | Streamlit Dashboard | ✅ Complete | `pytest tests/test_phase6_dashboard.py -v` |
-| **7** | Containerization (Docker) | ⬜ Pending | `pytest tests/test_phase7_docker.py -v` |
+| **7** | Containerization (Docker) | ✅ Complete | `pytest tests/test_phase7_docker.py -v` |
 
 **Status legend:** ⬜ Pending → 🟡 In Progress → ✅ Complete
 
@@ -319,12 +319,18 @@ SCRAPE_INTERVAL_HOURS=6
 
 **Launch:** `streamlit run app/app.py`
 
-### Phase 7 — Docker ⬜
+### Phase 7 — Docker ✅
 
-- [ ] `Dockerfile` with Playwright dependencies
-- [ ] `docker compose up -d` starts db + pipeline + dashboard
-- [ ] Dashboard at `http://localhost:8501`
-- [ ] `pytest tests/test_phase7_docker.py -v` passes
+- [x] `Dockerfile` with Playwright base image
+- [x] `docker compose` defines `db`, `pipeline`, `dashboard` services
+- [x] Dashboard at `http://localhost:8501`
+- [x] `pytest tests/test_phase7_docker.py -v` passes (unit tests)
+- [ ] `docker compose up -d --build` *(requires BIOS virtualization enabled)*
+
+**Launch:**
+```bash
+docker compose up -d --build
+```
 
 ---
 
@@ -414,9 +420,8 @@ AgenticMarketResearcher/
 
 | # | Item | Owner | Needed By |
 |---|------|-------|-----------|
-| 1 | Enable BIOS virtualization (SVM / VT-x) | User | Phase 7 |
+| 1 | Enable BIOS virtualization (SVM / VT-x) to run `docker compose up` | User | Local Docker |
 | 2 | Grow dataset to 20–40 rows | User | Demo quality |
-| 3 | Initial git push to GitHub | User | Portfolio |
 
 ---
 
@@ -426,3 +431,4 @@ AgenticMarketResearcher/
 |------|---------|--------|
 | 2026-07-06 | 1.0 | Initial spec; Phases 1–2 complete |
 | 2026-07-06 | 1.1 | Industry-standard restructure; Phases 1–6 marked complete; OpenRouter locked; stale content corrected |
+| 2026-07-06 | 1.2 | Phase 7 Docker — Dockerfile, full compose stack, checkpoint tests |

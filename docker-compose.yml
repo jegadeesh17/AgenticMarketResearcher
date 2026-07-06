@@ -17,5 +17,45 @@ services:
       timeout: 5s
       retries: 5
 
+  pipeline:
+    build: .
+    image: agentic-market-researcher:latest
+    container_name: agentic_market_researcher_pipeline
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://finresearch:finresearch@db:5432/finresearch
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    command: ["python", "-m", "src.scheduler", "--limit", "1"]
+
+  dashboard:
+    build: .
+    image: agentic-market-researcher:latest
+    container_name: agentic_market_researcher_dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://finresearch:finresearch@db:5432/finresearch
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    command:
+      [
+        "streamlit",
+        "run",
+        "app/app.py",
+        "--server.port=8501",
+        "--server.address=0.0.0.0",
+        "--server.headless=true",
+      ]
+
 volumes:
   postgres_data:

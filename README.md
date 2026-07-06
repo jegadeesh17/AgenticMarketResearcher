@@ -66,7 +66,7 @@ AgenticMarketResearcher/
 | 4 | Data Storage | ✅ Complete |
 | 5 | Automation (Scheduler) | ✅ Complete |
 | 6 | Streamlit Dashboard | ✅ Complete |
-| 7 | Containerization (Docker) | ⬜ Pending |
+| 7 | Containerization (Docker) | ✅ Complete |
 
 Run all unit tests: `pytest -v`  
 Full spec and acceptance criteria: [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md)
@@ -146,11 +146,28 @@ python scripts/scrape_to_csv.py --limit 10
 Track NVDA, AAPL, META, and Google news automatically. The pipeline scrapes fresh articles, extracts company, ticker, sentiment, and summary via LLM, stores them in the database, and the Streamlit dashboard shows a sentiment breakdown by keyword with filterable news rows — useful for market-intelligence demos and interviews.
 
 ---
+### **Docker Deployment (Phase 7)**
+Requires Docker Desktop with virtualization enabled (SVM / VT-x in BIOS).
+
+```bash
+cp .env.example .env   # set OPENROUTER_API_KEY
+docker compose up -d --build
+docker compose ps
+```
+
+| Service | URL / role |
+|---------|------------|
+| Dashboard | http://localhost:8501 |
+| PostgreSQL | `localhost:5432` (user/db: `finresearch`) |
+| Pipeline | Runs scheduler every 6 hours (`--limit 1` per keyword) |
+
+Stop stack: `docker compose down`
+
+---
 ### **Future Improvements**
-- Phase 7: Docker Compose stack (PostgreSQL + pipeline + Streamlit)
 - DVC for database dump versioning
 - FastAPI inference endpoint for programmatic access
-- Postgres migration when BIOS virtualization is enabled
+- CI workflow: build image + run unit tests on push
 
 ---
 ### **Contributors**

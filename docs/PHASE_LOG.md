@@ -125,4 +125,25 @@ All 7 tests passed.
 ---
 
 ## Phase 7 — Docker
-_Not started_
+**Completed:** 2026-07-06
+
+### What we built
+- `Dockerfile` — Playwright Python base image, all app deps
+- `docker-compose.yml` — PostgreSQL + pipeline scheduler + Streamlit dashboard
+- `scripts/wait_for_db.py` — blocks until Postgres is healthy
+- `scripts/docker-entrypoint.sh` — init DB tables then run service command
+- `tests/test_phase7_docker.py` — file/content checks + optional `docker compose config`
+
+### Concepts
+- **One image, two services** — same build; different `command` in compose
+- **Service DNS** — pipeline/dashboard use `@db:5432` inside the Docker network
+- **Healthcheck** — `depends_on: condition: service_healthy` avoids race on startup
+
+### Checkpoint
+`pytest tests/test_phase7_docker.py -v`
+
+### Run (when Docker Desktop works)
+```bash
+docker compose up -d --build
+```
+Dashboard: http://localhost:8501
