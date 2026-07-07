@@ -21,7 +21,7 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-YAHOO_NEWS_SEARCH = "https://news.search.yahoo.com/search?p={query}&fr=uh3_finance_vert"
+YAHOO_NEWS_SEARCH = "https://news.search.yahoo.com/search?p={query}"
 YAHOO_QUOTE_NEWS = "https://finance.yahoo.com/quote/{ticker}/news/"
 FINANCE_HOST = "finance.yahoo.com"
 MIN_TITLE_LEN = 25
@@ -51,7 +51,7 @@ def _collect_finance_links(page: Page, limit: int) -> list[tuple[str, str]]:
         href = anchor.get_attribute("href") or ""
         if href.startswith("/"):
             href = f"https://finance.yahoo.com{href}"
-        href = _normalize_url(href)
+        href = _normalize_url(href, finance_only=True)
         title = (anchor.inner_text() or "").strip()
         if not href or not title or len(title) < MIN_TITLE_LEN:
             continue
@@ -86,7 +86,7 @@ def discover_article_links(page: Page, keyword: str, limit: int = 10) -> list[tu
     results: list[tuple[str, str]] = []
     seen: set[str] = set()
     for anchor in page.locator("a").all():
-        href = _normalize_url(anchor.get_attribute("href") or "")
+        href = _normalize_url(anchor.get_attribute("href") or "", finance_only=False)
         title = (anchor.inner_text() or "").strip()
         if not href or not title or len(title) < MIN_TITLE_LEN:
             continue
@@ -101,8 +101,17 @@ def discover_article_links(page: Page, keyword: str, limit: int = 10) -> list[tu
     return results
 
 
-def _normalize_url(href: str) -> str | None:
-    if not href or FINANCE_HOST not in href:
+def _normalize_url(href: str, *, finance_only: bool = False) -> str | None:
+    if not href:
+        return None
+    if href.startswith("/"):
+        href = f"https://finance.yahoo.com{href}"
+    if not href.startswith("http"):
+        return None
+    if finance_only and FINANCE_HOST not in href:
+        return None
+    lowered = href.lower()
+    if any(block in lowered for block in ("javascript:", "mailto:", "/ads/", "/video/only")):
         return None
     return href.split("?")[0].split("#")[0]
 

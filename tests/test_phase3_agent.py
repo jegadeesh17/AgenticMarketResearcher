@@ -15,23 +15,23 @@ from src.config import get_settings
 from src.schemas import FinancialNewsItem, RawArticle
 
 SAMPLE_ARTICLE = RawArticle(
-    keyword="SpaceX",
-    title="SpaceX valuation reaches new high amid Starlink growth",
-    url="https://finance.yahoo.com/news/spacex-valuation-test.html",
+    keyword="Flipkart",
+    title="Flipkart expands quick commerce in tier-2 cities",
+    url="https://finance.yahoo.com/news/flipkart-expansion-test.html",
     raw_text=(
-        "SpaceX is reportedly seeking a higher private market valuation as Starlink "
-        "subscriber growth accelerates. Analysts said the launch business remains "
-        "profitable while investors watch a potential IPO timeline. Competitors include "
-        "Blue Origin and Rocket Lab."
+        "Flipkart is expanding its quick commerce operations across tier-2 cities in India "
+        "as competition intensifies with Amazon India and Zepto. Analysts said the move "
+        "targets faster grocery and fashion deliveries for value-conscious shoppers."
     ),
 )
 
 VALID_LLM_JSON = """{
-  "company": "SpaceX",
-  "ticker": null,
+  "brand": "Flipkart",
+  "product_category": "Quick Commerce",
+  "event_type": "EXPANSION",
   "sentiment": "BULLISH",
-  "summary": "SpaceX is pursuing a higher valuation driven by Starlink growth and launch revenue.",
-  "key_entities": ["SpaceX", "Starlink", "Blue Origin", "Rocket Lab"]
+  "summary": "Flipkart expands quick commerce delivery in tier-2 Indian cities.",
+  "key_entities": ["Flipkart", "Quick Commerce", "Amazon India"]
 }"""
 
 OPENROUTER_SETTINGS = MagicMock(
@@ -62,16 +62,18 @@ class TestJsonHelpers:
 class TestFinancialNewsItemSchema:
     def test_from_llm_payload_normalizes_empty_ticker(self):
         payload = {
-            "company": "Anthropic",
-            "ticker": "N/A",
+            "brand": "Myntra",
+            "product_category": "Fashion",
+            "event_type": "LAUNCH",
             "sentiment": "NEUTRAL",
-            "summary": "Anthropic expands enterprise AI partnerships.",
-            "key_entities": ["Anthropic", "Claude"],
+            "summary": "Myntra launches a new festive fashion collection.",
+            "key_entities": ["Myntra", "Fashion"],
         }
         item = FinancialNewsItem.from_llm_payload(
-            payload, source_url="https://example.com", keyword="Anthropic"
+            payload, source_url="https://example.com", keyword="Myntra"
         )
-        assert item.ticker is None
+        assert item.company == "Myntra"
+        assert item.ticker == "Fashion"
         assert item.sentiment == "NEUTRAL"
 
 
@@ -80,9 +82,10 @@ class TestParseWithRetry:
         with patch("src.ai_agent.httpx.post", return_value=_openrouter_response(VALID_LLM_JSON)):
             item = _parse_with_retry(SAMPLE_ARTICLE, settings=OPENROUTER_SETTINGS)
 
-        assert item.company == "SpaceX"
+        assert item.company == "Flipkart"
         assert item.sentiment == "BULLISH"
-        assert item.keyword == "SpaceX"
+        assert item.keyword == "Flipkart"
+        assert item.summary.startswith("[EXPANSION]")
 
     def test_parse_retries_on_invalid_json(self):
         with patch(
@@ -94,7 +97,7 @@ class TestParseWithRetry:
         ):
             item = _parse_with_retry(SAMPLE_ARTICLE, settings=OPENROUTER_SETTINGS)
 
-        assert item.company == "SpaceX"
+        assert item.company == "Flipkart"
 
     def test_parse_raises_after_max_retries(self):
         settings = MagicMock(
@@ -113,11 +116,11 @@ class TestParseWithRetry:
 class TestParseArticlesBatch:
     def test_batch_skips_failed_articles(self):
         good_item = FinancialNewsItem(
-            company="SpaceX",
-            ticker=None,
+            company="Flipkart",
+            ticker="Quick Commerce",
             sentiment="BULLISH",
-            summary="SpaceX valuation rises on Starlink momentum.",
-            key_entities=["SpaceX", "Starlink"],
+            summary="[EXPANSION] Flipkart expands quick commerce in tier-2 cities.",
+            key_entities=["Flipkart", "Amazon India"],
         )
         with patch("src.ai_agent.parse_article", side_effect=[good_item, RuntimeError("fail")]):
             results = parse_articles([SAMPLE_ARTICLE, SAMPLE_ARTICLE])

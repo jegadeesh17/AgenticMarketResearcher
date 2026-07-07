@@ -22,15 +22,19 @@ logger = logging.getLogger(__name__)
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-SYSTEM_PROMPT = """You are a financial analyst and deterministic data-parsing engine.
-Extract structured fields from the news article text.
+SYSTEM_PROMPT = """You are a retail competitive intelligence analyst and deterministic data-parsing engine.
+Extract structured fields from e-commerce / retail news article text.
 Return ONLY valid JSON matching the schema — no markdown, no commentary."""
 
 JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "company": {"type": "string"},
-        "ticker": {"type": ["string", "null"]},
+        "brand": {"type": "string"},
+        "product_category": {"type": "string"},
+        "event_type": {
+            "type": "string",
+            "enum": ["LAUNCH", "PRICING", "PARTNERSHIP", "EXPANSION", "OTHER"],
+        },
         "sentiment": {
             "type": "string",
             "enum": ["BULLISH", "BEARISH", "NEUTRAL"],
@@ -41,7 +45,14 @@ JSON_SCHEMA: dict[str, Any] = {
             "items": {"type": "string"},
         },
     },
-    "required": ["company", "ticker", "sentiment", "summary", "key_entities"],
+    "required": [
+        "brand",
+        "product_category",
+        "event_type",
+        "sentiment",
+        "summary",
+        "key_entities",
+    ],
     "additionalProperties": False,
 }
 
@@ -102,7 +113,7 @@ def _call_openrouter(prompt: str, settings: Settings) -> str:
         "response_format": {
             "type": "json_schema",
             "json_schema": {
-                "name": "financial_news_item",
+                "name": "retail_competitive_event",
                 "strict": True,
                 "schema": JSON_SCHEMA,
             },
@@ -134,7 +145,6 @@ def _call_gemini(prompt: str, settings: Settings) -> str:
         f"{_resolve_model(settings)}:generateContent"
     )
     gemini_schema = {**JSON_SCHEMA}
-    gemini_schema["properties"]["ticker"] = {"type": "string", "nullable": True}
     payload = {
         "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],

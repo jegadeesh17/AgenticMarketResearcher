@@ -22,8 +22,11 @@ class TestScraperHelpers:
         )
         assert url == "https://finance.yahoo.com/news/foo.html"
 
-    def test_normalize_url_rejects_non_finance(self):
-        assert _normalize_url("https://example.com/news") is None
+    def test_normalize_url_rejects_non_finance_when_finance_only(self):
+        assert _normalize_url("https://example.com/news", finance_only=True) is None
+
+    def test_normalize_url_allows_general_news_when_not_finance_only(self):
+        assert _normalize_url("https://example.com/news", finance_only=False) == "https://example.com/news"
 
     def test_clean_body_removes_yahoo_noise(self):
         dirty = "Great article text. Oops, something went wrong Tip: Try a valid symbol"

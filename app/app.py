@@ -1,4 +1,4 @@
-"""Agentic Market Researcher — Market Intelligence Dashboard (Phase 6)."""
+"""E-commerce Competitive Intelligence Dashboard."""
 
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from src.config import get_settings
 from src.dashboard import build_sentiment_chart, load_dashboard_data, truncate_summary
 
 st.set_page_config(
-    page_title="Agentic Market Researcher",
-    page_icon="📈",
+    page_title="Retail Competitive Intelligence",
+    page_icon="🛒",
     layout="wide",
 )
 
@@ -30,17 +30,17 @@ def _cached_load(keyword: str | None, ticker: str | None):
 
 
 def main() -> None:
-    st.title("Agentic Market Researcher")
-    st.caption("Live financial news intelligence — scrape → LLM parse → database")
+    st.title("E-commerce Competitive Intelligence")
+    st.caption("Retail news → LLM structured events → database → API")
 
     with st.sidebar:
         st.header("Filters")
         keyword_filter = st.selectbox(
-            "Keyword",
+            "Brand keyword",
             options=["All"] + settings.watch_keyword_list,
             index=0,
         )
-        ticker_filter = st.text_input("Ticker (optional)", placeholder="e.g. NVDA")
+        category_filter = st.text_input("Product category (optional)", placeholder="e.g. Fashion")
         if st.button("Refresh data", type="primary"):
             _cached_load.clear()
             st.rerun()
@@ -51,10 +51,10 @@ def main() -> None:
             st.markdown(f"- `{kw}`")
 
     kw = None if keyword_filter == "All" else keyword_filter
-    df, stats = _cached_load(kw, ticker_filter or None)
+    df, stats = _cached_load(kw, category_filter or None)
 
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total articles", stats["total_rows"])
+    col1.metric("Total events", stats["total_rows"])
     col2.metric("Bullish", stats["by_sentiment"].get("BULLISH", 0))
     col3.metric("Bearish", stats["by_sentiment"].get("BEARISH", 0))
     col4.metric("Neutral", stats["by_sentiment"].get("NEUTRAL", 0))
@@ -63,10 +63,10 @@ def main() -> None:
     if latest:
         st.caption(f"Last updated: {latest}")
 
-    st.subheader("Sentiment overview")
+    st.subheader("Competitive sentiment overview")
     st.plotly_chart(build_sentiment_chart(df), use_container_width=True)
 
-    st.subheader("Latest news")
+    st.subheader("Latest competitive events")
     if df.empty:
         st.info(
             "No rows match your filters. Run the pipeline:\n\n"
@@ -75,10 +75,11 @@ def main() -> None:
         return
 
     display = df.copy()
+    display = display.rename(columns={"company": "brand", "ticker": "product_category"})
     display["summary"] = display["summary"].apply(truncate_summary)
     display["parsed_at"] = display["parsed_at"].dt.strftime("%Y-%m-%d %H:%M")
     display = display[
-        ["company", "ticker", "sentiment", "keyword", "summary", "parsed_at", "source_url"]
+        ["brand", "product_category", "sentiment", "keyword", "summary", "parsed_at", "source_url"]
     ]
     st.dataframe(
         display,

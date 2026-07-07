@@ -22,3 +22,7 @@ pandas==2.2.3
 # Dev / testing
 pytest==8.3.4
 pytest-asyncio==0.24.0
+
+# Portfolio API layer
+fastapi==0.115.6
+uvicorn==0.32.1

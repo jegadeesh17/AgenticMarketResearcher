@@ -88,4 +88,11 @@ def run_pipeline(
         result.errors.append(f"save failed: {exc}")
         logger.exception("Save failed")
 
+    try:
+        from src.metrics import record_pipeline_result
+
+        record_pipeline_result(result)
+    except Exception as exc:
+        logger.warning("Failed to record pipeline metrics: %s", exc)
+
     return result

@@ -43,18 +43,29 @@ class FinancialNewsItem(BaseModel):
         source_url: str | None = None,
         keyword: str | None = None,
     ) -> "FinancialNewsItem":
-        ticker = payload.get("ticker")
-        if isinstance(ticker, str) and ticker.strip().upper() in {"", "N/A", "NULL", "NONE"}:
-            ticker = None
         key_entities = payload.get("key_entities") or []
-        if not key_entities and payload.get("company"):
-            key_entities = [payload["company"]]
+        brand = payload.get("brand") or payload.get("company")
+        if not brand:
+            raise KeyError("brand or company is required in LLM payload")
+        if not key_entities:
+            key_entities = [brand]
+        category = payload.get("product_category") or payload.get("ticker")
+        if isinstance(category, str) and category.strip().upper() in {"", "N/A", "NULL", "NONE"}:
+            category = None
         return cls(
-            company=payload["company"],
-            ticker=ticker,
+            company=brand,
+            ticker=category,
             sentiment=payload["sentiment"],
-            summary=payload["summary"],
+            summary=cls._format_summary(payload),
             key_entities=key_entities,
             source_url=source_url,
             keyword=keyword,
         )
+
+    @staticmethod
+    def _format_summary(payload: dict) -> str:
+        summary = payload["summary"]
+        event_type = payload.get("event_type")
+        if event_type and not summary.startswith("["):
+            return f"[{event_type}] {summary}"
+        return summary

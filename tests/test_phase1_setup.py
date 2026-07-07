@@ -74,11 +74,10 @@ class TestConfig:
             importlib.reload(sys.modules["src.config"])
         from src.config import Settings
 
-        settings = Settings()
-        assert settings.default_ticker == "AAPL"
-        assert settings.watch_keyword_list == ["NVDA", "AAPL", "META", "Google"]
+        settings = Settings(watch_keywords="Flipkart,Amazon India,Myntra,Nykaa")
+        assert settings.watch_keyword_list == ["Flipkart", "Amazon India", "Myntra", "Nykaa"]
         assert settings.scrape_interval_hours == 6
-        assert settings.database_url  # sqlite (dev) or postgresql (docker)
+        assert settings.database_url
 
 
 class TestPlaywrightBrowsers:

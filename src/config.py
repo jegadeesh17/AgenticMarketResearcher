@@ -35,10 +35,9 @@ class Settings(BaseSettings):
         default="postgresql://finresearch:finresearch@localhost:5432/finresearch",
         description="PostgreSQL connection string",
     )
-    default_ticker: str = Field(default="AAPL", description="Default stock ticker (if used)")
     watch_keywords: str = Field(
-        default="NVDA,AAPL,META,Google",
-        description="Comma-separated companies/keywords to track (private cos OK)",
+        default="Flipkart,Amazon India,Myntra,Nykaa",
+        description="Comma-separated retail brands/keywords to track",
     )
     scrape_interval_hours: int = Field(default=6, ge=1, le=24)
 
