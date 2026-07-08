@@ -26,7 +26,7 @@ Use this file to capture what you learned each phase.
 ### Your inputs
 - **Companies:** Anthropic, SpaceX (private — keyword search, not ticker pages)
 - **Docker:** installing Docker Desktop
-- **LLM:** other provider (TBD in chat)
+- **LLM:** OpenRouter (`openrouter/free`)
 
 ### Checkpoint command
 ```powershell
